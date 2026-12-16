@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Runtime & logs
+*.log
+*.sock
+outputs/
+models/*.safetensors
+models/*.bin
+models/*.pt
+*.mp4
+
+# IDE & OS
+.DS_Store
+.vscode/
+.idea/

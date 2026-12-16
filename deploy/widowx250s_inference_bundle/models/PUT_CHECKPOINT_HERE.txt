@@ -1,0 +1,19 @@
+把训练好的模型放到这里：
+
+1) policy（云端 Stage 2 产物）：
+   outputs/evo1_stage2/checkpoints/050000/pretrained_model/
+     -> ~/models/evo1_stage2/checkpoints/050000/pretrained_model/
+
+2) VLM：
+   OpenGVLab/InternVL3-1B-hf/
+     -> ~/models/InternVL3-1B-hf/
+
+运行推理时：
+   POLICY_PATH=$HOME/models/evo1_stage2/checkpoints/050000/pretrained_model
+   VLM_PATH=$HOME/models/InternVL3-1B-hf
+   bash run_inference.sh
+
+注意：如果云端训练时 --policy.vlm_model_name 用的是云端本地路径
+（例如 /mnt/workspace/models/InternVL3-1B-hf），checkpoint 里会记录那个路径；
+本机必须通过 VLM_PATH 覆盖，run_inference.sh 会自动加
+--policy.vlm_model_name=$VLM_PATH。

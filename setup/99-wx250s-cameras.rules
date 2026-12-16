@@ -1,0 +1,33 @@
+# Stable camera names for the WidowX 250s station.
+#
+# global  : Intel RealSense D435 RGB node.
+#           The D435 exposes depth/IR on USB interface 1.0 and color on
+#           interface 1.3. The video node number changes with USB topology
+#           (it was video4, now video6 after moving ports), so match the
+#           color interface by bInterfaceNumber=03 and index 0 instead of
+#           hard-coding a video number or relying on the serial attribute.
+# gripper : WCM USB WEB CAM (1b3f:1147, UVC capture node index 0)
+# side    : Syntek Integrated RGB Camera (174f:179a, RGB interface 1.0,
+#           index 0, 640x480 MJPG).  The same device also exposes a dark
+#           IR/depth node on interface 1.2; the ENV filter selects RGB.
+#
+# Install:
+#   sudo cp ~/widowx_tools/setup/99-wx250s-cameras.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger --subsystem-match=video4linux
+#
+# Then:
+#   ls -l /dev/wx250s_cam_global /dev/wx250s_cam_gripper /dev/wx250s_cam_side
+#
+# If the physical cameras are swapped, swap the SYMLINK names below.
+
+SUBSYSTEM=="video4linux", ENV{ID_VENDOR_ID}=="8086", ENV{ID_MODEL_ID}=="0b07", ENV{ID_USB_INTERFACE_NUM}=="03", ATTR{index}=="0", MODE="0666", SYMLINK+="wx250s_cam_global"
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="1b3f", ATTRS{idProduct}=="1147", ATTR{index}=="0", MODE="0666", SYMLINK+="wx250s_cam_gripper"
+SUBSYSTEM=="video4linux", ENV{ID_VENDOR_ID}=="174f", ENV{ID_MODEL_ID}=="179a", ENV{ID_USB_INTERFACE_NUM}=="00", ATTR{index}=="0", MODE="0666", SYMLINK+="wx250s_cam_side"
+
+# Keep the three UVC cameras out of USB runtime autosuspend.  On this machine
+# the D435 and the WCM camera share a USB 2 hub; autosuspend produced
+# "Failed to suspend device, error -71" and dropped frames during recording.
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="8086", ATTRS{idProduct}=="0b07", TEST=="power/control", ATTR{power/control}="on"
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="1b3f", ATTRS{idProduct}=="1147", TEST=="power/control", ATTR{power/control}="on"
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="174f", ATTRS{idProduct}=="179a", TEST=="power/control", ATTR{power/control}="on"

@@ -1,0 +1,24 @@
+--- a/src/lerobot/scripts/lerobot_record.py
++++ b/src/lerobot/scripts/lerobot_record.py
+@@ -304,8 +304,19 @@
+         timer.tick()
+ 
+         with timer.section("observe"):
+-            # Get robot observation
+-            obs = robot.get_observation()
++            # Get robot observation.  A camera that stops delivering frames is
++            # a hardware/USB failure, not a reason to dump a traceback through
++            # the whole recording session: discard the in-flight episode and
++            # stop cleanly so all previously saved episodes stay valid.
++            try:
++                obs = robot.get_observation()
++            except TimeoutError as exc:
++                logging.error("Camera frame timeout: %s", exc)
++                logging.error("Stopping recording cleanly; current episode discarded.")
++                events["stop_recording"] = True
++                if dataset is not None:
++                    events["rerecord_episode"] = True
++                break
+ 
+         with timer.section("process_obs"):
+             # Applies a pipeline to the raw robot observation, default is IdentityProcessor

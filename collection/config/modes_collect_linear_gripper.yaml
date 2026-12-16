@@ -1,0 +1,17 @@
+# 采集/遥操作用：夹爪改为位置模式，由 xsarm_robot.py 积分速度 v 得到目标
+# left_finger 范围约 0.0119–0.0380 m；指令按两指间距（2×left_finger）下发。
+groups:
+  arm:
+    operating_mode: position
+    profile_type: time
+    profile_velocity: 200
+    profile_acceleration: 100
+    torque_enable: true
+
+singles:
+  gripper:
+    operating_mode: linear_position
+    profile_type: time
+    profile_velocity: 200
+    profile_acceleration: 100
+    torque_enable: true

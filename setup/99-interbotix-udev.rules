@@ -1,0 +1,5 @@
+# U2D2 (FTDI FT232H) -> /dev/ttyDXL
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6014", MODE="0666", GROUP="dialout", SYMLINK+="ttyDXL"
+
+# U2D2 FTDI latency timer: 16ms -> 1ms (required for the 100Hz control loop)
+ACTION=="add", SUBSYSTEM=="usb-serial", DRIVER=="ftdi_sio", ATTR{latency_timer}="1"
